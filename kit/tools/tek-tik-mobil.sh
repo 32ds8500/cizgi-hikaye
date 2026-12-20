@@ -12,7 +12,6 @@ VIDEO="$PROJ/out/CizgiHikaye.mp4"
 # Android oynatıcıları Termux'un özel alanındaki dosyayı açamadığı için
 # paylaşımlı Downloads klasörüne kopyalayıp oradan açıyoruz.
 PAYLASIM="$HOME/storage/downloads/Cizgi-Hikaye.mp4"
-OYNATICI="$HOME/storage/downloads/Cizgi-Hikaye-oynat.html"
 [ -d "$HOME/storage/downloads" ] || mkdir -p "$HOME/storage/downloads"
 
 # İlk çalıştırma: projeyi kur, rastgele bir Türkçe hikâye seç
@@ -33,8 +32,7 @@ MD5=$(md5sum "$METIN" | cut -d' ' -f1)
 # Metin aynıysa ve video hazırsa sadece aç (tek dokunuş = anında oynat)
 if [ -f "$VIDEO" ] && [ "$(cat .md5 2>/dev/null || true)" = "$MD5" ]; then
   cp -f "$VIDEO" "$PAYLASIM"
-  python3 make_player.py "$PAYLASIM" "$OYNATICI"
-  termux-open "$OYNATICI"
+  am start -a android.intent.action.VIEW -d "file://$PAYLASIM" -t video/mp4
   exit 0
 fi
 
@@ -56,5 +54,4 @@ bash build.sh "CizgiHikaye" "$METIN"
 
 echo "4/4  Video hazır, tarayıcı oynatıcısı açılıyor..."
 cp -f "$VIDEO" "$PAYLASIM"
-python3 make_player.py "$PAYLASIM" "$OYNATICI"
-termux-open "$OYNATICI"
+am start -a android.intent.action.VIEW -d "file://$PAYLASIM" -t video/mp4
