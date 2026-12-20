@@ -74,6 +74,14 @@ def fx_of(t):
     if hit(t, "koş", "toz"): return "dust"
     return None
 
+# Her sahnenin zemin çizgisi farklı: ayaklar doğru yüzeye oturmalı.
+GROUND_Y = {
+    "field": 935, "forest": 935, "town": 935, "bridge": 935, "desert": 935,
+    "room": 745,   # oda zemini GY-200'den başlar
+    "sea": 815,    # su kenarı
+    "sky": 1200,   # bulutların altındaki ileri zemin
+}
+
 def grade_of(t, i, n, last_twist):
     if i == n - 1 and last_twist: return "dusk"
     if hit(t, "gece", "karanlık", "yıldız"): return "night"
@@ -109,9 +117,10 @@ for i, p in enumerate(merged):
     a = max(0, a); b = min(total - 1, max(a + 1, b))
     if i: a = shots[-1]["b"] + 1
     text = p["text"].strip()
+    sahne = scene_of(text, DEFAULT_SCENE)
     outfit = cast_of(text, DEFAULT_CAST if i % 2 == 0 else CAST2)
     actor = {
-        "outfit": outfit, "x": 1100 + (i % 3) * 95, "y": 935, "h": 555,
+        "outfit": outfit, "x": 1100 + (i % 3) * 95, "y": GROUND_Y.get(sahne, 935), "h": 555,
         "expr": expr_of(text), "anim": anim_of(text), "seed": 3 + i,
         "L": "up" if hit(text, "elini", "kaldırdı", "uzattı", "gösterdi") else "hang",
     }
@@ -121,7 +130,7 @@ for i, p in enumerate(merged):
     twist = hit(text, "ama", "fakat", "meğer", "aslında", "işin aslı")
     shot = {
         "id": f"s{i}", "a": a, "b": b,
-        "scene": scene_of(text, DEFAULT_SCENE),
+        "scene": sahne,
         "grade": grade_of(text, i, len(merged), twist),
         "camera": {"x": 1200, "y": 675, "zoom": 1.05 if last else 1},
         "text": text, "actors": [actor],
