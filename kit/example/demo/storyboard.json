@@ -1,0 +1,43 @@
+{
+  "fps": 30,
+  "total": 510,
+  "title": "Şapka",
+  "shots": [
+    {
+      "id": "hook", "a": 0, "b": 89, "scene": "field", "grade": "day",
+      "camera": { "x": 1200, "y": 675, "zoom": 1 },
+      "text": "Bir sabah, rüzgâr adamın şapkasını aldı.",
+      "actors": [{ "outfit": "adam", "x": 1080, "y": 935, "h": 570, "expr": "shock", "L": "up", "R": "hang", "anim": "idle", "seed": 3 }],
+      "fx": "leaves"
+    },
+    {
+      "id": "chase", "a": 90, "b": 189, "scene": "town", "grade": "day2",
+      "camera": { "x": 1250, "y": 660, "zoom": 1.05 },
+      "text": "Adam hemen arkasından koştu.",
+      "actors": [{ "outfit": "adam2", "x": 1000, "y": 945, "h": 550, "expr": "stern", "anim": "walk", "walk": { "from": 900, "to": 1450, "a": 90, "b": 189 }, "seed": 5 }],
+      "fx": "dust"
+    },
+    {
+      "id": "bridge", "a": 190, "b": 279, "scene": "bridge", "grade": "golden",
+      "camera": { "x": 1200, "y": 680, "zoom": 1.1 },
+      "text": "Sokaklar boyunca koştu, köprüden geçti.",
+      "actors": [{ "outfit": "adam2", "x": 1150, "y": 940, "h": 540, "expr": "stern", "anim": "walk", "walk": { "from": 880, "to": 1500, "a": 190, "b": 279 }, "seed": 5 }]
+    },
+    {
+      "id": "find", "a": 280, "b": 389, "scene": "forest", "grade": "golden",
+      "camera": { "x": 1180, "y": 690, "zoom": 1.15 },
+      "text": "En sonunda şapkayı bir ağacın dalında gördü. Sevinçle elini uzattı.",
+      "actors": [{ "outfit": "kadin", "x": 1120, "y": 945, "h": 550, "expr": "grin", "L": "point", "anim": "idle", "seed": 8 }]
+    },
+    {
+      "id": "twist", "a": 390, "b": 509, "scene": "bridge", "grade": "dusk",
+      "camera": { "x": 1200, "y": 675, "zoom": 1 },
+      "text": "Ama şapka başka birinin başındaydı.",
+      "flash": 390,
+      "actors": [
+        { "outfit": "dede", "x": 1080, "y": 935, "h": 560, "expr": "stubborn", "anim": "idle", "seed": 2 },
+        { "outfit": "adam", "x": 1330, "y": 935, "h": 540, "expr": "shock", "anim": "idle", "seed": 3 }
+      ]
+    }
+  ]
+}
