@@ -13,7 +13,7 @@ HIKAYE="$PROJ/hikaye.txt"
 VIDEO="$PROJ/out/CizgiHikaye.mp4"
 # Android oynatıcıları Termux'un özel alanındaki dosyayı açamadığı için
 # paylaşımlı Downloads klasörüne kopyalayıp oradan açıyoruz.
-PAYLASIM="$HOME/storage/downloads/Cizgi-Hikaye.mp4"
+PAYLASIM="/storage/emulated/0/Download/Cizgi-Hikaye.mp4"
 [ -d "$HOME/storage/downloads" ] || mkdir -p "$HOME/storage/downloads"
 
 # İlk çalıştırma: projeyi kur, rastgele bir Türkçe hikâye seç
@@ -40,7 +40,12 @@ MD5=$(md5sum "$SCRIPT" | cut -d' ' -f1)
 # Metin aynıysa ve video hazırsa sadece aç (tek dokunuş = anında oynat)
 if [ -f "$VIDEO" ] && [ "$(cat .md5 2>/dev/null || true)" = "$MD5" ]; then
   cp -f "$VIDEO" "$PAYLASIM"
-  am start --user 0 -a android.intent.action.VIEW -d "file://$PAYLASIM" -t video/mp4 -p com.miui.videoplayer
+  # MIUI arka plandan aktivite açılmasını engeller: önce Termux'u öne getir
+am start -n com.termux/com.termux.app.TermuxActivity >/dev/null 2>&1 || true
+sleep 1
+am start --user 0 -a android.intent.action.VIEW -d "file://$PAYLASIM" -t video/mp4 -p com.miui.videoplayer >/dev/null 2>&1 || \
+  am start -a android.intent.action.VIEW -d "file://$PAYLASIM" -t video/mp4 >/dev/null 2>&1 || \
+  termux-open "$PAYLASIM" >/dev/null 2>&1 || true
   exit 0
 fi
 
@@ -62,4 +67,9 @@ bash build.sh "CizgiHikaye" "$SCRIPT"
 
 echo "4/4  Video hazır, oynatıcı açılıyor..."
 cp -f "$VIDEO" "$PAYLASIM"
-am start --user 0 -a android.intent.action.VIEW -d "file://$PAYLASIM" -t video/mp4 -p com.miui.videoplayer
+# MIUI arka plandan aktivite açılmasını engeller: önce Termux'u öne getir
+am start -n com.termux/com.termux.app.TermuxActivity >/dev/null 2>&1 || true
+sleep 1
+am start --user 0 -a android.intent.action.VIEW -d "file://$PAYLASIM" -t video/mp4 -p com.miui.videoplayer >/dev/null 2>&1 || \
+  am start -a android.intent.action.VIEW -d "file://$PAYLASIM" -t video/mp4 >/dev/null 2>&1 || \
+  termux-open "$PAYLASIM" >/dev/null 2>&1 || true
