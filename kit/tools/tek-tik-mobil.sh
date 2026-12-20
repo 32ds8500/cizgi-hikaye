@@ -32,7 +32,7 @@ MD5=$(md5sum "$METIN" | cut -d' ' -f1)
 # Metin aynıysa ve video hazırsa sadece aç (tek dokunuş = anında oynat)
 if [ -f "$VIDEO" ] && [ "$(cat .md5 2>/dev/null || true)" = "$MD5" ]; then
   cp -f "$VIDEO" "$PAYLASIM"
-  termux-open "$PAYLASIM"
+  termux-open "$VIDEO"
   exit 0
 fi
 
@@ -54,4 +54,4 @@ bash build.sh "CizgiHikaye" "$METIN"
 
 echo "4/4  Video hazır, paylaşımlı alana kopyalanıp açılıyor..."
 cp -f "$VIDEO" "$PAYLASIM"
-termux-open "$PAYLASIM"
+termux-open "$VIDEO"
