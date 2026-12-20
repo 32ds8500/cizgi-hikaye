@@ -24,13 +24,23 @@ Cizgi-Hikaye-Video** seç. (Termux:Widget eklentisi zaten kurulu.)
 ## Kullanım
 1. **Widget'a dokun** → rastgele seçilmiş bir Türkçe hikâyeden video üretilir
    ve oynatıcı açılır (~2-3 dk; ilk sefer TTS + kurulum dahil).
-2. Kendi metnini kullanmak için:
+2. **Sadece bir konu yazıp hikâyeyi sistemin kurmasını istersen:**
+   ```bash
+   nano ~/cizgi-hikaye-mobil/konu.txt
+   ```
+   Örnek: `Eyfel Kulesi'ni satan adam` veya `çölde kaybolan çocuğun haritası`
+   Kaydet, widget'a dokun. Sistem konudan 5 bölümlü Türkçe bir hikâye yazar,
+   seslendirir ve sahneleri hikâyeye göre seçer.
+3. **Kendi metnini kullanmak için** `konu.txt`'yi boşalt (veya sil) ve
    ```bash
    nano ~/cizgi-hikaye-mobil/metin.txt
    ```
-   Kaydet, widget'a dokun. Sahne planı (mekan, ışık, oyuncu, ifade, hareket)
-   metindeki anahtar kelimelerden **otomatik** çıkarılır.
-3. Aynı metinle tekrar dokunursan video yeniden üretilmez, **hemen açılır**.
+   içine hikâyeni yaz. Kaydet, widget'a dokun.
+
+Sahne planı (mekan, ışık, oyuncu, ifade, hareket) artık Türkçe ekleri de
+tanıyan anahtar kelime eşleştirmesiyle metne göre seçilir; hikâye boyunca
+aynı mekân ve karakter korunur, sadece cümledeki olaya göre sahne değişir.
+4. Aynı metinle tekrar dokunursan video yeniden üretilmez, **hemen açılır**.
 
 ## Çıktılar
 - `~/cizgi-hikaye-mobil/out/CizgiHikaye.mp4` — 1080×1920, 30 fps dikey video

@@ -8,6 +8,8 @@ export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.pw-browsers}
 KIT="${KIT:-$HOME/cizgi-kit/cizgi-hikaye/kit}"
 PROJ="$HOME/cizgi-hikaye-mobil"
 METIN="$PROJ/metin.txt"
+KONU="$PROJ/konu.txt"
+HIKAYE="$PROJ/hikaye.txt"
 VIDEO="$PROJ/out/CizgiHikaye.mp4"
 # Android oynatıcıları Termux'un özel alanındaki dosyayı açamadığı için
 # paylaşımlı Downloads klasörüne kopyalayıp oradan açıyoruz.
@@ -18,16 +20,22 @@ PAYLASIM="$HOME/storage/downloads/Cizgi-Hikaye.mp4"
 if [ ! -f "$PROJ/web/index.html" ]; then
   bash "$KIT/tools/setup2d.sh" "$PROJ"
 fi
-if [ ! -f "$METIN" ]; then
-  cp "$(find "$KIT/example/hikayeler" -name '*.txt' | shuf -n 1)" "$METIN"
-fi
-
 # Araçları ve motoru güncel tut
 for f in "$KIT/tools/"*.py "$KIT/tools/"*.sh "$KIT/tools/"*.mjs; do cp -f "$f" "$PROJ/"; done
 cp -f "$KIT/engine/"*.js "$PROJ/web/"
-
 cd "$PROJ"
-MD5=$(md5sum "$METIN" | cut -d' ' -f1)
+
+if [ ! -f "$METIN" ]; then
+  cp "$(find "$KIT/example/hikayeler" -name '*.txt' | shuf -n 1)" "$METIN"
+fi
+# konu.txt varsa ondan Türkçe hikâye üret (sadece bir konu yazman yeterli)
+if [ -s "$KONU" ] && { [ ! -f "$HIKAYE" ] || [ "$KONU" -nt "$HIKAYE" ]; }; then
+  python3 konudan_hikaye.py "$KONU" "$HIKAYE"
+fi
+SCRIPT="$METIN"
+[ -s "$HIKAYE" ] && SCRIPT="$HIKAYE"
+
+MD5=$(md5sum "$SCRIPT" | cut -d' ' -f1)
 
 # Metin aynıysa ve video hazırsa sadece aç (tek dokunuş = anında oynat)
 if [ -f "$VIDEO" ] && [ "$(cat .md5 2>/dev/null || true)" = "$MD5" ]; then
@@ -39,9 +47,9 @@ fi
 echo "🎬 Çizgi hikâye hazırlanıyor..."
 if [ ! -f voice.mp3 ] || [ "$(cat .md5 2>/dev/null || true)" != "$MD5" ]; then
   echo "1/4  Ücretsiz seslendirme (edge-tts)..."
-  python3 tts.py "$METIN" -o voice.mp3 --timing work
+  python3 tts.py "$SCRIPT" -o voice.mp3 --timing work
   echo "2/4  Otomatik sahne planı..."
-  python3 auto_storyboard.py "$METIN" work/phrases.json storyboard.json
+  python3 auto_storyboard.py "$SCRIPT" work/phrases.json storyboard.json
   cp storyboard.json web/storyboard.json
   echo "$MD5" > .md5
   rm -rf frames stills
@@ -50,8 +58,8 @@ else
 fi
 
 echo "3/4  Kareler çiziliyor ve ses miksleniyor..."
-bash build.sh "CizgiHikaye" "$METIN"
+bash build.sh "CizgiHikaye" "$SCRIPT"
 
-echo "4/4  Video hazır, tarayıcı oynatıcısı açılıyor..."
+echo "4/4  Video hazır, oynatıcı açılıyor..."
 cp -f "$VIDEO" "$PAYLASIM"
 am start -a android.intent.action.VIEW -d "file://$PAYLASIM" -t video/mp4
