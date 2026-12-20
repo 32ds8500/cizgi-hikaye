@@ -15,6 +15,7 @@ echo "[2/5] Zamanlama"
 FRAMES=$(python3 -c "import json;d=json.load(open('work/phrases.json'));print(d.get('frames30') or int(round(d['duration']*30)))")
 echo "      $FRAMES kare ($((FRAMES/30)) s)"
 python3 scale_storyboard.py storyboard.json "$FRAMES" web/storyboard.json
+python3 make_subs.py work/words.json web/subs.json
 
 echo "[3/5] Kareler çiziliyor (2D motor, RESUME=1 ile kaldığın yerden devam)"
 RESUME=1 node render.mjs frames "0-$((FRAMES-1))"

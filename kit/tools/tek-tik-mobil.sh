@@ -40,7 +40,7 @@ MD5=$(md5sum "$SCRIPT" | cut -d' ' -f1)
 # Metin aynıysa ve video hazırsa sadece aç (tek dokunuş = anında oynat)
 if [ -f "$VIDEO" ] && [ "$(cat .md5 2>/dev/null || true)" = "$MD5" ]; then
   cp -f "$VIDEO" "$PAYLASIM"
-  am start -a android.intent.action.VIEW -d "file://$PAYLASIM" -t video/mp4
+  am start --user 0 -a android.intent.action.VIEW -d "file://$PAYLASIM" -t video/mp4 -p com.miui.videoplayer
   exit 0
 fi
 
@@ -62,4 +62,4 @@ bash build.sh "CizgiHikaye" "$SCRIPT"
 
 echo "4/4  Video hazır, oynatıcı açılıyor..."
 cp -f "$VIDEO" "$PAYLASIM"
-am start -a android.intent.action.VIEW -d "file://$PAYLASIM" -t video/mp4
+am start --user 0 -a android.intent.action.VIEW -d "file://$PAYLASIM" -t video/mp4 -p com.miui.videoplayer

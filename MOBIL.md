@@ -42,6 +42,19 @@ tanıyan anahtar kelime eşleştirmesiyle metne göre seçilir; hikâye boyunca
 aynı mekân ve karakter korunur, sadece cümledeki olaya göre sahne değişir.
 4. Aynı metinle tekrar dokunursan video yeniden üretilmez, **hemen açılır**.
 
+## Karaoke alt yazı
+Video, seslendirme ile **eşzamanlı karaoke alt yazı** içerir: söylenen kelime
+sarıya döner, henüz söylenmeyenler gri kalır. Kelime zamanları tts.py'den gelir;
+`make_subs.py` bunları `web/subs.json`'e çevirir, motor da alttaki karartılmış
+kutuya çizer. Alt yazı istemezsen `web/subs.json` dosyasını silmen yeterli.
+
+Alt yazıyı kapatmak için: `rm ~/cizgi-hikaye-mobil/web/subs.json`
+
+## Açılış
+Widget doğrudan **Mi Video** uygulamasını çağırır (seçim sormaz). Cihazda
+Video uygulaması yoksa `tek-tik-mobil.sh` içindeki `-p com.miui.videoplayer`
+parametresini kaldır.
+
 ## Çıktılar
 - `~/cizgi-hikaye-mobil/out/CizgiHikaye.mp4` — 1080×1920, 30 fps dikey video
 - `~/cizgi-hikaye-mobil/out/qa_sheet.jpg` — kalite kontrol görseli

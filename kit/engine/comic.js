@@ -38,6 +38,52 @@ try {
 const SHOTS = ST.shots || DEMO.shots;
 const shotAt = (f) => SHOTS.find((s) => f >= s.a && f <= s.b) || SHOTS[SHOTS.length - 1];
 
+// ---------- karaoke subtitles ----------
+let SUBS = [];
+try {
+  const sr = await fetch('subs.json', { cache: 'no-store' });
+  if (sr.ok) SUBS = (await sr.json()).phrases || [];
+} catch (e) { /* no subtitles */ }
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function drawSubs(t) {
+  const line = SUBS.find((p) => t >= p.s - 0.05 && t <= p.e + 0.25);
+  if (!line || !line.words) return;
+  const g = canvas.getContext('2d');
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  g.font = '600 52px sans-serif'; g.textBaseline = 'middle';
+  const sp = g.measureText(' ').width;
+  const ws = line.words.map((w) => ({ ...w, ww: g.measureText(w.w).width }));
+  const maxW = W - 140;
+  const lines = []; let cur = [], cw = 0;
+  for (const w of ws) {
+    if (cur.length && cw + sp + w.ww > maxW) { lines.push(cur); cur = []; cw = 0; }
+    if (cur.length) cw += sp;
+    cur.push(w); cw += w.ww;
+  }
+  if (cur.length) lines.push(cur);
+  const lh = 72, padX = 34, padY = 22;
+  const boxH = lines.length * lh + padY * 2;
+  const boxY = H - boxH - 150;
+  let boxW = 0;
+  for (const ln of lines) boxW = Math.max(boxW, ln.reduce((a, w) => a + w.ww, 0) + sp * (ln.length - 1));
+  boxW = Math.min(W - 100, boxW + padX * 2);
+  g.fillStyle = 'rgba(10,10,18,0.62)';
+  roundRect(g, (W - boxW) / 2, boxY, boxW, boxH, 24); g.fill();
+  lines.forEach((ln, li) => {
+    const total = ln.reduce((a, w) => a + w.ww, 0) + sp * (ln.length - 1);
+    let x = (W - total) / 2, y = boxY + padY + lh * li + lh / 2;
+    for (const w of ln) {
+      g.fillStyle = w.e <= t ? '#ffd23f' : (w.s <= t ? '#ffffff' : '#c7cfdb');
+      g.fillText(w.w, x, y); x += w.ww + sp;
+    }
+  });
+  g.restore();
+}
+
 // ---------- cast ----------
 function drawActor(A, f) {
   ag.clearRect(0, 0, 600, 1000);
@@ -110,6 +156,7 @@ function renderFrame(f) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   const flash = S.flash ? Math.max(0, 1 - (f - S.a) / 6) * 0.9 : 0;
   SC.grade(g, GR, flash, W, H);
+  drawSubs(f / (ST.fps || 30));
 }
 
 window.renderFrame = renderFrame;
